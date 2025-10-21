@@ -1,0 +1,54 @@
+stages:
+  - init
+  - validate
+  - build
+
+variables:
+  PACKER_PLUGIN_PATH: .packer.d/plugins
+
+default:
+  image:
+    name: hashicorp/packer:1.14
+    pull_policy: if-not-present
+    entrypoint: [""]
+
+init:
+  stage: init
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-packer-plugins"
+    paths:
+      - $PACKER_PLUGIN_PATH
+    policy: pull-push
+  script:
+    - packer init .
+
+format:
+  stage: validate
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-packer-plugins"
+    paths:
+      - $PACKER_PLUGIN_PATH
+    policy: pull-push
+  script:
+    - packer fmt -check .
+
+validate:
+  stage: validate
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-packer-plugins"
+    paths:
+      - $PACKER_PLUGIN_PATH
+    policy: pull-push
+  script:
+    - packer validate .
+
+build:
+  stage: build
+  when: manual
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-packer-plugins"
+    paths:
+      - $PACKER_PLUGIN_PATH
+    policy: pull-push
+  script:
+    - packer build .
